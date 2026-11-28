@@ -5,25 +5,22 @@ const users = [
   { id: 4, name: "Fah", age: 25, city: "Phuket", isActive: true },
 ];
 
-const formatUser = (users) => {
-  const result = users.map((u) => {
-    const {
-      name,
-      age,
-      city
-    } = u
-    return `${name} (${age}) - ${city}`
-  })
+const formatUser = (user) => {
+  const {
+    name,
+    age,
+    city
+  } = user
 
-  return result
+  return `${name} (${age}) - ${city}`
 }
 
-console.log("1", users.map(u => u.name))
-console.log("2", users.filter(u => u.isActive && u.age >= 18))
-console.log("3", users.reduce((acc, curr) => (acc + curr.age)/users.length, 0))
-console.log("4", users.find(u => u.id === 3))
-console.log("5", formatUser(users))
-console.log("6", users.reduce((acc, curr) => {
+console.log("1.", users.map(u => u.name))
+console.log("2.", users.filter(u => u.isActive && u.age >= 18))
+console.log("3.", users.reduce((acc, curr) => acc + curr.age, 0) / users.length)
+console.log("4.", users.find(u => u.id === 3))
+console.log("5.", users.map(formatUser))
+console.log("6.", users.reduce((acc, curr) => {
   acc[curr.city] = (acc[curr.city] || 0) + 1
   return acc
 }, {}))

@@ -1,19 +1,19 @@
-const users = [
-  { id: 1, name: "Pond", age: 22, city: "Bangkok", isActive: true },
-  { id: 2, name: "Mint", age: 17, city: "Chiang Mai", isActive: true },
-  { id: 3, name: "Boss", age: 30, city: "Bangkok", isActive: false },
-  { id: 4, name: "Fah", age: 25, city: "Phuket", isActive: true },
-];
+// const users = [
+//   { id: 1, name: "Pond", age: 22, city: "Bangkok", isActive: true },
+//   { id: 2, name: "Mint", age: 17, city: "Chiang Mai", isActive: true },
+//   { id: 3, name: "Boss", age: 30, city: "Bangkok", isActive: false },
+//   { id: 4, name: "Fah", age: 25, city: "Phuket", isActive: true },
+// ];
 
-const formatUser = (user) => {
-  const {
-    name,
-    age,
-    city
-  } = user
+// const formatUser = (user) => {
+//   const {
+//     name,
+//     age,
+//     city
+//   } = user
 
-  return `${name} (${age}) - ${city}`
-}
+//   return `${name} (${age}) - ${city}`
+// }
 
 console.log("1.", users.map(u => u.name))
 console.log("2.", users.filter(u => u.isActive && u.age >= 18))

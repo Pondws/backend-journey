@@ -12,3 +12,7 @@ let address;
 console.log(typeof age)
 
 const msg = `สวัสดี ${name} อายุ ${age} ปี`
+
+console.log("1. สั่งกาแฟ");
+setTimeout(() => console.log("3. กาแฟได้แล้ว ☕"), 2000);
+console.log("2. ไปนั่งเล่นมือถือรอ");

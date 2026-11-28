@@ -1,3 +1,5 @@
-# My Backend Journey
+# \# Pond's Backend Journey 🚀
+
 สัปดาห์ 1:HTTP basics
-สัปดาห์ 2: Git & Linux
+สัปดาห์ 2: Git \& Linux
+

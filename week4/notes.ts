@@ -1,13 +1,13 @@
-console.log("A");
-setTimeout(() => console.log("B"), 0);
-Promise.resolve().then(() => console.log("C"));
-console.log("D");
-(async () => {
-  console.log("E");
-  await null;
-  console.log("F");
-})();
-console.log("G");
+// console.log("A");
+// setTimeout(() => console.log("B"), 0);
+// Promise.resolve().then(() => console.log("C"));
+// console.log("D");
+// (async () => {
+//   console.log("E");
+//   await null;
+//   console.log("F");
+// })();
+// console.log("G");
 
 // Output
 // A
@@ -21,7 +21,7 @@ console.log("G");
 import { readFile, writeFile, mkdir } from "node:fs/promises"
 import path from "node:path";
 
-type Note = { id: number; text: string; done: boolean; createdAt: string };
+export type Note = { id: number; text: string; done: boolean; createdAt: string };
 
 const filePath = path.join(import.meta.dirname, "data", "notes.json");
 const [command, arg] = process.argv.slice(2);
@@ -29,7 +29,7 @@ const [command, arg] = process.argv.slice(2);
 const appName = process.env.APP_NAME ?? "Notes App";
 const maxNotes = Number(process.env.MAX_NOTES ?? 10);
 
-async function loadNotes(): Promise<Note[]> {
+export async function loadNotes(): Promise<Note[]> {
   try {
     const text = await readFile(filePath, "utf-8")
     if (text.trim() === "") return []
@@ -41,7 +41,7 @@ async function loadNotes(): Promise<Note[]> {
   }
 }
 
-async function saveNotes(notes: Note[]): Promise<void> {
+export async function saveNotes(notes: Note[]): Promise<void> {
   // TODO: mkdir โฟลเดอร์ data (recursive: true) แล้ว writeFile
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, JSON.stringify(notes, null, 2));

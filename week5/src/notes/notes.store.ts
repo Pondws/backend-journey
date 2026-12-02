@@ -3,7 +3,7 @@ import path from "node:path";
 
 export type Note = { id: number; text: string; done: boolean; createdAt: string };
 
-const filePath = path.join(import.meta.dirname, "data", "notes.json");
+const filePath = path.join(import.meta.dirname, "..", "..", "data", "notes.json");
 
 export async function loadNotes(): Promise<Note[]> {
   try {

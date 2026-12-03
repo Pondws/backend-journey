@@ -2,6 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import { HttpError } from "../errors.ts";
 import { Prisma } from "../generated/prisma/client.ts";
+import { isWriteConflict } from "../db-errors.ts";
 
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   // 1. Zod validation ไม่ผ่าน → 400 พร้อมบอกว่า field ไหนผิด
@@ -24,6 +25,11 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2025") return res.status(404).json({ error: "Not found" });
     if (err.code === "P2002") return res.status(409).json({ error: "Already exists" });
+    if (err.code === "P2034") return res.status(409).json({ error: "Conflict, please try again" });
+  }
+
+  if (isWriteConflict(err)) {
+    return res.status(409).json({ error: "Conflict, please try again" });
   }
 
   // ถ. อื่น ๆ = บั๊กของเรา

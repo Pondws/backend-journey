@@ -2,6 +2,19 @@ import { prisma } from "../db.ts";
 import { config } from "../config.ts";
 import { HttpError } from "../errors.ts";
 import type { UpdateNoteType } from "./notes.schema.ts";
+import { isWriteConflict } from "../db-errors.ts";
+
+async function withRetry<T>(fn: () => Promise<T>, retries = 3): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await fn();                    // ⭐ ต้องมี await ไม่งั้น catch จะจับ error ไม่ได้
+    } catch (err) {
+      if (!isWriteConflict(err) || attempt >= retries) throw err;
+      const delay = 20 + Math.random() * 50 * (attempt + 1);
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+}
 
 export const notesService = {
   async list(done?: boolean) {
@@ -17,14 +30,48 @@ export const notesService = {
     return note;
   },
 
-  async create(text: string) {
-    const count = await prisma.note.count();
-      await new Promise((r) => setTimeout(r, 200));   // 🧪 ทดลองชั่วคราว: จำลอง server ที่ช้า
+  // Advisory lock
+  // const NOTES_CREATE_LOCK = 1001;   // เลขอะไรก็ได้ ขอให้ใช้เลขเดียวกันทุกที่ที่ต้องการล็อกเรื่องเดียวกัน
 
-    if (count >= config.MAX_NOTES) {
-      throw new HttpError(409, `Notes limit reached (${config.MAX_NOTES})`);
-    }
-    return prisma.note.create({ data: { text } });
+  // async create(text: string) {
+  //   return prisma.$transaction(async (tx) => {
+  //     await tx.$executeRaw`SELECT pg_advisory_xact_lock(1001)`;   // 🔐 ขอกุญแจ (ถ้ามีคนถืออยู่จะรอตรงนี้)
+  //     const count = await tx.note.count();
+  //     if (count >= config.MAX_NOTES) {
+  //       throw new HttpError(409, `Notes limit reached (${config.MAX_NOTES})`);
+  //     }
+  //     return tx.note.create({ data: { text } });
+  //   });   // 🔓 จบ transaction (commit หรือ rollback) → คืนกุญแจอัตโนมัติ
+  // }
+
+  // async create(text: string) {
+  //   return prisma.$transaction(
+  //     async (tx) => {
+  //       const count = await tx.note.count();
+  //       await new Promise((r) => setTimeout(r, 200));
+  //       if (count >= config.MAX_NOTES) {
+  //         throw new HttpError(409, `Notes limit reached (${config.MAX_NOTES})`);
+  //       }
+  //       return tx.note.create({ data: { text } });
+  //     },
+  //     { isolationLevel: "Serializable" },
+  //   );
+  // },
+
+  // 	Serializable + retry
+  async create(text: string) {
+    return withRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          const count = await tx.note.count();
+          if (count >= config.MAX_NOTES) {
+            throw new HttpError(409, `Notes limit reached (${config.MAX_NOTES})`);
+          }
+          return tx.note.create({ data: { text } });
+        },
+        { isolationLevel: "Serializable" },
+      ),
+    );
   },
 
   async update(id: number, data: UpdateNoteType) {

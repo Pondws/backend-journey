@@ -11,5 +11,9 @@ export default defineConfig({
     globalSetup: ["tests/global-setup.ts"],
     setupFiles: ["tests/setup.ts"],
     fileParallelism: false,                // ⭐ รันทีละไฟล์ เพราะทุกไฟล์ใช้ database เดียวกัน
+    coverage: {
+      include: ["src/**"],
+      exclude: ["src/generated/**", "src/server.ts"],
+    },
   },
 });

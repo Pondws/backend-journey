@@ -44,3 +44,20 @@ describe("GET /auth/me", () => {
     expect(res.body.email).toBe("pond@example.com");
   });
 });
+
+test("token ปลอม ได้ 401", async () => {
+  const token = await registerAndLogin("pond@example.com");
+  const res = await api().get("/auth/me").set("Authorization", `Bearer ${token}x`);
+  expect(res.status).toBe(401);
+});
+
+test("JSON พัง ได้ 400", async () => {
+  const res = await api().post("/auth/login").set("Content-Type", "application/json").send("not json");
+  expect(res.status).toBe(400);
+  expect(res.body.error).toBe("Invalid JSON");
+});
+
+test("route ที่ไม่มีอยู่ ได้ 404", async () => {
+  const res = await api().get("/hello");
+  expect(res.status).toBe(404);
+});

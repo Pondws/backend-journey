@@ -21,4 +21,8 @@ export const listQuerySchema = z.object({
   done: z.enum(["true", "false"]).optional(),
 });
 
+export const remindSchema = z.object({
+  delaySeconds: z.number().int().min(5).max(86_400),
+});
+
 export type UpdateNoteType = z.infer<typeof updateNoteSchema>

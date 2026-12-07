@@ -2,11 +2,20 @@ import { prisma } from "../db.ts";
 import { HttpError } from "../errors.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 import { signToken } from "./jwt.ts";
+import { emailQueue } from "../email/email.queue.ts";
+import { sendEmail } from "../email/send-email.ts";
 
 export const authService = {
   async register(email: string, password: string) {
     const passwordHash = await hashPassword(password);
     const user = await prisma.user.create({ data: { email, passwordHash } });
+
+    await emailQueue.add("welcome", {
+      to: user.email,
+      subject: "ยินดีต้อนรับสู่ Notes!",
+      body: `สวัสดี ${user.email}`,
+    });
+
     return { user, token: await signToken({ userId: user.id, role: user.role }) };
   },
 

@@ -1,0 +1,8 @@
+node_modules
+src/generated
+coverage
+.git
+.env
+.env.*
+tests
+*.log

@@ -25,7 +25,7 @@ export const notesService = {
   },
 
   async getById(userId: number, id: number) {
-    const note = await prisma.note.findUnique({ where: { id, userId } });
+    const note = await prisma.note.findUnique({ where: { id } });
     if (!note) throw new HttpError(404, "Note not found");
     return note;
   },

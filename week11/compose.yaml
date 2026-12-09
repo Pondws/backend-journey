@@ -18,7 +18,9 @@ services:
       - redisdata:/data
 
   migrate:
-    build: .
+    build: 
+      context: .
+      target: build
     command: ["npx", "prisma", "migrate", "deploy"]
     env_file: .env.docker
     depends_on:

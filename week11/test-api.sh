@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-BASE="http://localhost:3000"
+BASE="${BASE:-http://localhost:3000}"
 J="Content-Type: application/json"
 EMAIL="test$RANDOM@example.com"
 

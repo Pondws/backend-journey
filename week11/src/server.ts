@@ -2,12 +2,15 @@ import { app } from "./app.ts";
 import { config } from "./config.ts";
 import { prisma } from "./db.ts";
 import { redis } from "./redis.ts";
+import { startEmailWorker } from "./email/email.worker.ts";
 
 const server = app.listen(config.PORT, () => console.log(`🚀 http://localhost:${config.PORT}`));
+const worker = config.RUN_WORKER ? startEmailWorker() : null;
 
 async function shutdown(signal: string) {
   console.log(`${signal} received, shutting down...`);
-  server.close(async () => {           // หยุดรับ request ใหม่ แต่รอ request ที่ค้างอยู่ให้เสร็จก่อน
+  server.close(async () => {
+    await worker?.close()
     await prisma.$disconnect();
     redis.disconnect();
     console.log("👋 bye");

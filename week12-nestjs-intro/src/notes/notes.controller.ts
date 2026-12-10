@@ -35,6 +35,6 @@ export class NotesController {
   @Delete(":id")
   @HttpCode(204)
   remove(@Param("id", { schema: idSchema }) id: number) {
-    this.notesService.remove(id);
+    return this.notesService.remove(id);
   }
 }

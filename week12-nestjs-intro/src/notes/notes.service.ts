@@ -1,37 +1,39 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
 import type { CreateNoteDto, UpdateNoteDto } from "./notes.schema";
-
-export type Note = { id: number; text: string; done: boolean; createdAt: string };
 
 @Injectable()
 export class NotesService {
-  private notes: Note[] = [];
-  private nextId = 1;
-
+  constructor(private readonly prisma: PrismaService) { }
   list(done?: boolean) {
-    return done === undefined ? this.notes : this.notes.filter((n) => n.done === done);
+    return this.prisma.note.findMany({
+      where: done === undefined ? {} : { done },
+      orderBy: { id: "asc" }
+    })
   }
 
-  get(id: number) {
-    const note = this.notes.find((n) => n.id === id);
-    if (!note) throw new NotFoundException("Note not found");
-    return note;
+  async get(id: number) {
+    const note = await this.prisma.note.findUnique({
+      where: { id }
+    })
+    if (!note) throw new NotFoundException("Note not found")
+    return note
   }
 
   create(dto: CreateNoteDto) {
-    const note: Note = { id: this.nextId++, text: dto.text, done: false, createdAt: new Date().toISOString() };
-    this.notes.push(note);
-    return note;
+    return this.prisma.note.create({ data: { text: dto.text } })
   }
 
-  update(id: number, dto: UpdateNoteDto) {
-    const note = this.get(id);
-    Object.assign(note, dto);
-    return note;
+  async update(id: number, dto: UpdateNoteDto) {
+    await this.get(id)
+    return this.prisma.note.update({
+      where: { id },
+      data: dto
+    })
   }
 
-  remove(id: number) {
-    this.get(id);
-    this.notes = this.notes.filter((n) => n.id !== id);
+  async remove(id: number) {
+    await this.get(id);
+    await this.prisma.note.delete({ where: { id } })
   }
 }

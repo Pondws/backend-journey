@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { envSchema } from "./config/env.schema";
 import { ConfigModule } from '@nestjs/config';
 
 import { PrismaModule } from "./prisma/prisma.module";
 import { NotesModule } from './notes/notes.module';
+import { AuthModule } from './auth/auth.module';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -15,6 +15,8 @@ import { NotesModule } from './notes/notes.module';
     }),
     PrismaModule,
     NotesModule,
+    AuthModule,
+    AdminModule,
   ],
 })
 export class AppModule {}
